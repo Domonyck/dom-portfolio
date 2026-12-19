@@ -1,0 +1,15 @@
+---
+import ProjectCard from './ProjectCard.astro';
+---
+<section id="projects">
+  <h2>Selected projects</h2>
+  <div class="cards">
+    <ProjectCard title="Manuscript Transcript Translator" repo="Manuscript-Transcript-Translator"
+      tags={['Python','OpenCV','OCR']}>
+      A pipeline that cleans up scanned Spanish manuscripts, recognizes the text, and translates it into English.
+    </ProjectCard>
+    <ProjectCard title="ChainLinkOS" repo="ChainLinkOS" tags={['C','Sockets','Multiplayer']}>
+      A two-player word-chain game in the terminal. A central server checks each move and keeps both players in sync.
+    </ProjectCard>
+  </div>
+</section>

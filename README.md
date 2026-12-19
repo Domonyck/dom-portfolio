@@ -1,46 +1,16 @@
-# Astro Starter Kit: Basics
+# Dominique’s portfolio
 
-```sh
-npm create astro@latest -- --template basics
-```
+A single-page Astro portfolio with Tailwind CSS and a canvas illustration.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Run locally
 
-## 🚀 Project Structure
+Use Node.js 22.23.4 or later. Run `npm ci` and then `npm run dev`. Open the local URL printed in the terminal. Run `npm run build` to generate `dist/` and `npm run preview` to check the production build.
 
-Inside of your Astro project, you'll see the following folders and files:
+## Edit the site
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
+- `src/pages/index.astro` sets the section order.
+- `src/layouts/Layout.astro` sets the page title, description, and favicon.
+- `src/components/` contains the navigation, introduction, interactive sculpture, project list and cards, bio, skills, contact section, and footer.
+- `src/styles/global.css` imports Tailwind and sets shared styles and responsive breakpoints.
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+To change the featured work, edit `Projects.astro`. Each card links to a repository under the Domonyck account. The card illustrations are stylized examples.

@@ -1,0 +1,40 @@
+---
+interface Props { title: string; repo: string; tags: string[] }
+const {title,repo,tags} = Astro.props;
+---
+<article>
+  <a href={'https://github.com/Domonyck/'+repo}>
+    <div class:list={['art',{terminal:repo==='ChainLinkOS'}]} aria-hidden="true">
+      {repo==='ChainLinkOS' ? (
+        <div class="window">
+          <div>● ● ● &nbsp; &nbsp; chainlink — server</div>
+          <p>&gt; Player 1 &nbsp; <b>ORBIT</b></p>
+          <p>&gt; Player 2 &nbsp; <b>TRACE</b></p>
+          <p>&gt; Player 1 &nbsp; ▊</p>
+        </div>
+      ) : (
+        <div class="paper">
+          <i>Manuscrito</i>
+          <div>OCR &nbsp; → &nbsp; Manuscript</div>
+        </div>
+      )}
+    </div>
+    <h3>{title} <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" style="flex:none"><path d="M3 15 15 3M4 3h11v11"/></svg></h3>
+  </a>
+  <p><slot /></p>
+  <ul>{tags.map(tag=><li>{tag}</li>)}</ul>
+</article>
+<style>
+  .art {aspect-ratio:1.9;display:grid;place-items:center;background:#f9bea3;overflow:hidden;container-type:inline-size}
+  .art > div {transition:scale .25s;box-shadow:0 12px 32px #29120426}
+  a:hover .art > div {scale:1.04}
+  .paper {position:relative;background:repeating-linear-gradient(#fff8df 0 4cqw,#dccbb5 4cqw 4.15cqw);padding:8cqw 7cqw;transform:rotate(-7deg)}
+  i {font:italic 8cqw Georgia;outline:1px solid #ff501e;padding:0 2cqw}
+  .paper div {position:absolute;right:-7cqw;bottom:1cqw;background:var(--ink);color:white;font:2.7cqw monospace;padding:1.5cqw}
+  .terminal {background:#b2c7ed}
+  .window {background:#1b2333;color:white;padding:3cqw 5cqw 4cqw;border-radius:2cqw;font:3cqw/1.7 monospace;transform:rotate(4deg)}
+  .window div {color:#bad2ff;font-size:2.4cqw;border-bottom:1px solid #465267;padding-bottom:2cqw;margin-bottom:2cqw}
+  b {color:#ff996d}
+  h3 {display:flex;justify-content:space-between;gap:1rem;font-size:clamp(22px,2vw,32px);letter-spacing:-.045em;margin:22px 0 12px;line-height:1.1;font-weight:600}
+  article > p {color:#51535a;line-height:1.6}
+</style>

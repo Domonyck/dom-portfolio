@@ -1,0 +1,82 @@
+<figure hidden>
+  <canvas width="1100" height="960" aria-hidden="true"></canvas>
+  <figcaption>
+    <span aria-live="polite">Fig. 01 / Trefoil</span>
+    <button aria-label="Show next shape" title="Show next shape">↻</button>
+  </figcaption>
+</figure>
+<script>
+  const figure = document.querySelector('figure')!;
+  const canvas = figure.querySelector('canvas')!;
+  const ctx = canvas.getContext('2d');
+  const { sin, cos, hypot, PI } = Math;
+  const names = ['Trefoil', 'Ripple', 'Orbit'];
+  let index = 0;
+
+  // Sweep a circular cross-section along each closed curve.
+  function center(t: number) {
+    if (index === 1) return [2.25*cos(t), 1.92*sin(t), 1.2*sin(4*t)];
+    if (index === 2) return [2.4*cos(t), 1.75*sin(2*t), 1.4*sin(t)];
+    return [sin(t)+2*sin(2*t), cos(t)-2*cos(2*t), -sin(3*t)];
+  }
+  function ring(t: number) {
+    const p = center(t);
+    const d = center(t+0.001).map((v,i)=>v-p[i]);
+    const [x,y,z] = d.map(v=>v/hypot(...d));
+    const r = hypot(x,y);
+    const u = [y/r,-x/r,0], v = [z*x/r,z*y/r,-r];
+    return Array.from({length:33}, (_,j)=>{
+      const a = j*PI/16;
+      const normal = u.map((n,i)=>n*cos(a)+v[i]*sin(a));
+      const [X,Y,Z] = p.map((n,i)=>n+0.76*normal[i]);
+      const tilt = index===1 ? 0.72 : 0.31;
+      return {x:X,y:Y*cos(tilt)-Z*sin(tilt),z:Z*cos(tilt)+Y*sin(tilt),
+        light:0.65*normal[2]-0.55*normal[1]-0.4*normal[0]};
+    });
+  }
+  function draw(c: CanvasRenderingContext2D) {
+    const rings = Array.from({length:161},(_,i)=>ring(i*PI/80));
+    const points = rings.flat();
+    const xs = points.map(p=>p.x), ys = points.map(p=>p.y);
+    const left = Math.min(...xs), top = Math.min(...ys);
+    const w = Math.max(...xs)-left, h = Math.max(...ys)-top;
+    const scale = Math.min(1020/w,888/h);
+    c.resetTransform();
+    c.clearRect(0,0,1100,960);
+    c.translate(550,480);
+    c.scale(scale,scale);
+    c.translate(-left-w/2,-top-h/2);
+    // Paint distant faces first to hide the back of the mesh.
+    const faces = rings.slice(1).flatMap((row,i)=>row.slice(1).map((p,j)=>{
+      const corners = [rings[i][j],rings[i][j+1],p,row[j]];
+      return {corners,depth:corners.reduce((sum,q)=>sum+q.z,0)};
+    }));
+    c.lineWidth = 1.35/scale;
+    c.strokeStyle = '#752009';
+    c.lineJoin = 'round';
+    for (const {corners,depth} of faces.sort((a,b)=>a.depth-b.depth)) {
+      c.beginPath();
+      for (const p of corners) c.lineTo(p.x,p.y);
+      c.closePath();
+      c.fillStyle = 'hsl(15 100% '+(52+corners[2].light*14+depth*0.95)+'%)';
+      c.fill();
+      c.stroke();
+    }
+    figure.querySelector('figcaption span')!.textContent = 'Fig. 0'+(index+1)+' / '+names[index];
+  }
+  if (ctx) {
+    draw(ctx);
+    figure.hidden = false;
+    figure.querySelector('button')!.onclick = () => {
+      index = (index+1)%names.length;
+      draw(ctx);
+    };
+  }
+</script>
+<style>
+  figure {overflow:clip;overflow-clip-margin:6px;position:relative; background:radial-gradient(#cdcac1 .8px,transparent 1px) center/18px 18px}
+  canvas {width:100%;height:auto;transform:rotate(-12deg)}
+  figcaption {display:flex;align-items:center;justify-content:space-between;font:12px monospace;letter-spacing:.08em;text-transform:uppercase}
+  button {cursor:pointer;font:24px Arial;border:1px solid;border-radius:50%;width:42px;height:42px}
+  button:hover {background:var(--ink);color:white}
+</style>
