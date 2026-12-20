@@ -1,79 +1,43 @@
 ---
 import { sections, projects, skills, github } from "./sections";
 interface Props {
-  index: number;
-  compact?: boolean;
+  item: (typeof sections)[number];
 }
-const { index, compact = false } = Astro.props;
-const { id, title, summary } = sections[index];
+const { id, title, summary } = Astro.props.item;
 ---
 
-<article
-  hidden={index !== 0}
-  id={(compact ? "brief-" : "detail-") + id}
-  role={compact ? "tabpanel" : undefined}
-  aria-labelledby={compact ? "tab-" + id : undefined}
-  tabindex={compact ? 0 : undefined}
->
-  <div class="flex items-center gap-4 justify-between">
-    <div>
-      <h2>{title}</h2>
-      {id === "about" && <h3>Hi, I’m Dominique!</h3>}
-    </div>
-    {!compact && id === "about" && (
-      <img class="portrait" src="/game/portrait.png" alt="" />
+<article data-topic={id}>
+  <div class="copy">
+    <h2>{title}</h2>
+    {id === "about" && <h3>Hi, I’m Dominique.</h3>}
+    <p>{summary}</p>
+    {id === "about" && (
+      <>
+        <p>
+          I like working on problems where small details change the outcome,
+          from the angle of a scanned page to the order of moves in a game.
+        </p>
+        <h4>Favorite tools</h4>
+      </>
+    )}
+    {(id === "skills" || id === "about") && (
+      <ul>
+        {(id === "skills" ? skills : skills.slice(0, 4)).map((skill) => (
+          <li>{skill}</li>
+        ))}
+      </ul>
+    )}
+    {id === "projects" &&
+      projects.map((project) => (
+        <a class="project" href={github + "/" + project.repo}>
+          <strong>{project.name} ↗</strong>
+          <span>{project.text}</span>
+        </a>
+      ))}
+    {id === "contact" && (
+      <a class="pill" href={github}>
+        Open GitHub profile ↗
+      </a>
     )}
   </div>
-  {id !== "about" || compact ? (
-    <p>{summary}</p>
-  ) : (
-    <>
-      <p>
-        I’m a software developer who enjoys building tools for historical
-        manuscripts, multiplayer games and the web.
-      </p>
-      <p>
-        I like working on problems where small details change the outcome, from
-        the angle of a scanned page to the order of moves in a game.
-      </p>
-      <h4>Favorite tools</h4>
-      <ul>
-        {skills.slice(0, 4).map((skill) => (
-          <li>{skill}</li>
-        ))}
-      </ul>
-    </>
-  )}
-  {id === "projects" &&
-    projects.map((project) => (
-      <div class="project">
-        <a href={github + "/" + project.repo}>{project.name} ↗</a>
-        {!compact && <p>{project.text}</p>}
-      </div>
-    ))}
-  {id === "skills" && (
-    <>
-      <ul>
-        {skills.map((skill) => (
-          <li>{skill}</li>
-        ))}
-      </ul>
-      {!compact && (
-        <p>
-          I use Python and OpenCV to process scans, C for socket programming,
-          and Astro and Tailwind CSS to build this portfolio.
-        </p>
-      )}
-    </>
-  )}
-  {id === "contact" && (
-    <a class="action" href={github}>
-      Open GitHub profile ↗
-    </a>
-  )}
-  {!compact && id !== "projects" && id !== "contact" && (
-    <button class="action" data-projects>
-      View projects →
-    </button>
-  )}
 </article>
