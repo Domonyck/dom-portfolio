@@ -1,19 +1,70 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Navbar from '../components/Navbar.astro';
-import Hero from '../components/Hero.astro';
-import Projects from '../components/Projects.astro';
-import About from '../components/About.astro';
-import Contact from '../components/Contact.astro';
-import Footer from '../components/Footer.astro';
+import Layout from "../layouts/Layout.astro";
+import Battle from "../game/Battle.astro";
+import Topic from "../game/Topic.astro";
+import { sections, github } from "../game/sections";
 ---
+
 <Layout>
-  <Navbar />
+  <header class="flex justify-between items-center">
+    <h1 class="flex items-center gap-3">
+      <img src="/favicon.svg" alt="" width="38" />
+      Domonyck<span class="sr-only"> portfolio</span>
+    </h1>
+    <a href={github}>GitHub ↗</a>
+  </header>
   <main id="main">
-    <Hero />
-    <Projects />
-    <About />
-    <Contact />
+    <div class="stage">
+      <Battle />
+      <aside class="frame" aria-label="Portfolio details">
+        <button
+          id="expand"
+          aria-label="Expand details"
+          aria-controls="details"
+          aria-expanded="false"
+        >
+          <span aria-hidden="true"></span>
+        </button>
+        <div class="bar flex items-center justify-between">
+          <span>Player profile</span>
+          <span id="counter">01 / 06</span>
+        </div>
+        <div
+          id="details"
+          tabindex="0"
+          role="region"
+          aria-label="Selected topic"
+        >
+          {sections.map((_, index) => (
+            <Topic index={index} />
+          ))}
+        </div>
+      </aside>
+    </div>
+    <a class="down" href="#summary">
+      Portfolio overview <span aria-hidden="true"></span>
+    </a>
+    <section id="summary" class="frame" aria-label="Portfolio overview">
+      <div role="tablist" aria-label="Summary topics" class="flex flex-wrap">
+        {sections.map(({ id, title }, i) => (
+          <button
+            role="tab"
+            id={"tab-" + id}
+            aria-controls={"brief-" + id}
+            aria-selected={i === 0}
+            tabindex={i === 0 ? 0 : -1}
+          >
+            {title}
+          </button>
+        ))}
+      </div>
+      {sections.map((_, index) => (
+        <Topic index={index} compact />
+      ))}
+      <a href="#top">↑ Back to game</a>
+    </section>
   </main>
-  <Footer />
 </Layout>
+<script>
+  import "../game/controls";
+</script>
