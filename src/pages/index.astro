@@ -8,6 +8,11 @@ import { sections } from "../game/sections";
 <Layout>
   <main id="main">
     <Portfolio client:load>
+      <div slot="summary" id="summary">
+        {sections.map((item) => (
+          <Topic item={item} />
+        ))}
+      </div>
       {sections.map((item) => (
         <Topic item={item} />
       ))}

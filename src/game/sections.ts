@@ -36,7 +36,7 @@ export const projects = [
 export const sections = [
   {
     id: "about",
-    title: "About me",
+    title: "About Me",
     response: "I build software for scans, games and the web.",
     summary:
       "I’m a software developer interested in computer vision, network programming and web development.",
@@ -58,7 +58,7 @@ export const sections = [
   },
   {
     id: "experience",
-    title: "Experience",
+    title: "Work Experience",
     response: "I haven’t added my work history yet.",
     summary: "No work experience entries published yet.",
     question: "Where have you worked?",
@@ -72,9 +72,18 @@ export const sections = [
   },
   {
     id: "contact",
-    title: "Contact",
+    title: "Contact Me",
     response: "You can find me on GitHub as @Domonyck.",
     summary: "Find me on GitHub as @Domonyck.",
     question: "How can I reach you?",
   },
 ] as const;
+
+export const commands = [
+  "about",
+  "certificates",
+  "experience",
+  "skills",
+  "projects",
+  "contact",
+].map((id) => sections.findIndex((s) => s.id === id));

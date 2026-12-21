@@ -1,29 +1,20 @@
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import {
   ArrowDown,
-  ArrowLeft,
-  ArrowRight,
+  ArrowUp,
   ArrowUpRight,
-  Maximize2,
-  Minimize2,
-  UserRound,
-  FolderOpen,
-  CodeXml,
-  BriefcaseBusiness,
-  Award,
-  Mail,
-  Gamepad2,
+  ChevronLeft,
+  ChevronDown,
+  ChevronsRight,
 } from "lucide-react";
-import { sections, github, opening, preview, exchange } from "./sections";
-const icons = {
-  about: UserRound,
-  projects: FolderOpen,
-  skills: CodeXml,
-  experience: BriefcaseBusiness,
-  certificates: Award,
-  contact: Mail,
-};
-const projectIndex = sections.findIndex((item) => item.id === "projects");
+import {
+  sections,
+  commands,
+  github,
+  opening,
+  preview,
+  exchange,
+} from "./sections";
 function Field() {
   return (
     <div className="field" aria-hidden="true">
@@ -36,13 +27,22 @@ function Field() {
               HP <i />
             </div>
           </div>
-          <div className="sprite" />
+          <div className="platform">
+            <div className="sprite" />
+          </div>
         </div>
       ))}
     </div>
   );
 }
-export default function Portfolio({ children }: { children: ReactNode }) {
+
+export default function Portfolio({
+  children,
+  summary,
+}: {
+  children: ReactNode;
+  summary: ReactNode;
+}) {
   const [armed, arm] = useState<number | null>(null);
   const [current, select] = useState(0);
   const [turn, count] = useState(0);
@@ -71,22 +71,49 @@ export default function Portfolio({ children }: { children: ReactNode }) {
     arm(null);
     show(0);
     reader.current?.scrollTo(0, 0);
-    if (window.matchMedia("(max-width: 800px)").matches)
-      document.querySelector(".dialog")?.scrollIntoView({ block: "start" });
   }
+
+  const back = useRef<HTMLButtonElement>(null);
+  const seam = useRef<HTMLButtonElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const [point, setPoint] = useState<number | null>(null);
+  const cursor = point ?? commands.indexOf(armed ?? current);
+  const lock = useRef(0);
   function change(next: typeof mode) {
+    lock.current = performance.now() + 550;
+    setPoint(null);
     setMode(next);
-    requestAnimationFrame(() => {
-      reader.current?.scrollTo(0, 0);
-      if (next === "expanded") window.scrollTo(0, 0);
-      if (expanded)
-        document.querySelector("aside")?.scrollIntoView({ block: "nearest" });
-      if (next === "overview" || overview) {
-        window.scrollTo(0, 0);
-        switcher.current?.focus({ preventScroll: true });
-      }
-    });
+    if (next === "overview") scroller.current?.scrollTo(0, 0);
+    const target = next === "overview" ? back : overview ? switcher : seam;
+    requestAnimationFrame(() => target.current?.focus({ preventScroll: true }));
   }
+  useEffect(() => {
+    let total = 0,
+      last = 0;
+    function wheel(e: WheelEvent) {
+      if (e.ctrlKey || e.metaKey || expanded) return;
+      if (e.target instanceof Element && e.target.closest("#details")) {
+        total = 0;
+        return;
+      }
+      const now = performance.now();
+      if (now < lock.current) {
+        if (overview) e.preventDefault();
+        return;
+      }
+      if (overview) return;
+      if (now - last > 160 || e.deltaY <= 0) total = 0;
+      last = now;
+      if (e.deltaY <= 0 || Math.abs(e.deltaX) > e.deltaY) return;
+      total +=
+        e.deltaY *
+        (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1);
+      if (total >= 85) change("overview");
+    }
+    window.addEventListener("wheel", wheel, { passive: false });
+    return () => window.removeEventListener("wheel", wheel);
+  }, [mode]);
+  const swipe = useRef<number | null>(null);
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (e.altKey || e.metaKey || e.ctrlKey) return;
@@ -94,7 +121,7 @@ export default function Portfolio({ children }: { children: ReactNode }) {
         change("game");
         return;
       }
-      if (mode !== "game") return;
+      if (mode !== "game" || reader.current?.contains(e.target as Node)) return;
       const index = choices.current.findIndex((b) => b === e.target);
       const offsets: Record<string, number> = {
         ArrowLeft: -1,
@@ -108,7 +135,8 @@ export default function Portfolio({ children }: { children: ReactNode }) {
           index < 0
             ? 0
             : (index + offsets[e.key] + sections.length) % sections.length;
-        arm(next);
+        setPoint(null);
+        arm(commands[next]);
         choices.current[next]?.focus();
       } else if (e.key === "Enter" || e.key === " ") {
         if (index >= 0 && e.repeat) e.preventDefault();
@@ -123,7 +151,7 @@ export default function Portfolio({ children }: { children: ReactNode }) {
             if (talking) show(line + 1);
             else {
               choices.current[0]?.focus();
-              arm(0);
+              arm(commands[0]);
             }
           }
         }
@@ -132,139 +160,167 @@ export default function Portfolio({ children }: { children: ReactNode }) {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [mode, line, talking]);
+
   return (
-    <div className={mode} data-active={sections[current].id}>
-      <header hidden={expanded}>
-        <h1>
-          <svg
-            aria-hidden="true"
-            width="34"
-            viewBox="0 0 11 8"
-            fill="currentColor"
+    <div className={"portfolio " + mode} data-active={sections[current].id}>
+      <div
+        className="stage"
+        inert={overview}
+        onTouchStart={(e) => {
+          swipe.current =
+            mode === "game" &&
+            e.touches.length === 1 &&
+            !(e.target as Element).closest("#details")
+              ? e.touches[0].clientY
+              : null;
+        }}
+        onTouchCancel={() => {
+          swipe.current = null;
+        }}
+        onTouchEnd={(e) => {
+          if (
+            swipe.current !== null &&
+            mode === "game" &&
+            performance.now() > lock.current &&
+            swipe.current - e.changedTouches[0].clientY > 75
+          )
+            change("overview");
+          swipe.current = null;
+        }}
+      >
+        <header inert={expanded}>
+          <h1>
+            <svg
+              aria-hidden="true"
+              width="34"
+              viewBox="0 0 11 8"
+              fill="currentColor"
+            >
+              <path
+                fillRule="evenodd"
+                d="M2 0h1v1H2zm6 0h1v1H8zM3 1h1v1h3V1h1v1h1v1h1v1h1v3h-1V5H9v2H2V5H1v2H0V4h1V3h1V2h1zm0 3v1h1V4zm4 0v1h1V4zM2 7h2v1H2zm5 0h2v1H7z"
+              />
+            </svg>
+            Domonyck
+          </h1>
+          <nav>
+            <a href={github}>
+              GitHub <ArrowUpRight />
+            </a>
+          </nav>
+        </header>
+        <div className="panels">
+          <section
+            className="battle"
+            inert={expanded}
+            aria-label="Portfolio game"
           >
-            <path
-              fillRule="evenodd"
-              d="M2 0h1v1H2zm6 0h1v1H8zM3 1h1v1h3V1h1v1h1v1h1v1h1v3h-1V5H9v2H2V5H1v2H0V4h1V3h1V2h1zm0 3v1h1V4zm4 0v1h1V4zM2 7h2v1H2zm5 0h2v1H7z"
-            />
-          </svg>
-          Domonyck
-        </h1>
-        <nav>
-          <a href={github}>
-            GitHub <ArrowUpRight />
-          </a>
-          <button
-            ref={switcher}
-            className="pill"
-            onClick={() => change(overview ? "game" : "overview")}
-          >
-            {overview ? (
-              <>
-                <ArrowLeft /> Back to game
-              </>
-            ) : (
-              <>
-                Portfolio overview <ArrowDown />
-              </>
-            )}
-          </button>
-        </nav>
-      </header>
-      <div className="stage">
-        <section
-          className="battle"
-          hidden={overview || expanded}
-          aria-label="Portfolio game"
-        >
-          <div className="label">
-            <Gamepad2 /> Battle menu{" "}
-            <span>Turn {String(turn).padStart(2, "0")}</span>
-          </div>
-          <Field key={turn} />
-          <button
-            className="dialog"
-            aria-disabled={!talking}
-            onClick={() => talking && show(line + 1)}
-          >
-            <span aria-live="polite">
-              <span key={message}>{message}</span>
-            </span>
-            {talking && <b aria-hidden="true">▼</b>}
-          </button>
-          <div className="moves">
-            {sections.map(({ id, title }, i) => {
-              const Icon = icons[id];
-              return (
+            <Field key={turn} />
+            <button
+              className="dialog"
+              aria-disabled={!talking}
+              onClick={() => talking && show(line + 1)}
+            >
+              <span aria-live="polite">
+                <span key={message}>{message}</span>
+              </span>
+              {talking && <b aria-hidden="true">▼</b>}
+              <small>Turn {String(turn).padStart(2, "0")}</small>
+            </button>
+            <div
+              className="moves"
+              onPointerLeave={() => {
+                const focus = choices.current.findIndex(
+                  (el) =>
+                    el === document.activeElement &&
+                    el?.matches(":focus-visible"),
+                );
+                setPoint(focus < 0 ? null : focus);
+              }}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget)) setPoint(null);
+              }}
+            >
+              <span
+                className="selector"
+                aria-hidden="true"
+                style={{
+                  transform:
+                    "translate(" +
+                    (cursor % 2) * 100 +
+                    "%," +
+                    Math.floor(cursor / 2) * 100 +
+                    "%)",
+                }}
+              >
+                <ChevronsRight />
+              </span>
+              {commands.map((i, pos) => (
                 <button
-                  key={id}
+                  key={i}
                   ref={(el) => {
-                    choices.current[i] = el;
+                    choices.current[pos] = el;
                   }}
                   aria-pressed={armed === i}
                   aria-controls="details"
+                  onPointerEnter={(e) => {
+                    if (e.pointerType === "mouse") setPoint(pos);
+                  }}
+                  onFocus={() => setPoint(pos)}
                   onClick={() => choose(i)}
                 >
-                  <Icon />
-                  {title}
-                  {armed === i && <small>Confirm</small>}
+                  {sections[i].title}
                 </button>
-              );
-            })}
-          </div>
-        </section>
-        <aside aria-label="Portfolio details" id="details">
-          <div className="label" hidden={overview}>
-            <span aria-live="polite">{sections[current].title}</span>
+              ))}
+            </div>
+          </section>
+          <aside aria-label="Portfolio details">
             <button
+              ref={seam}
+              className="seam"
               aria-label={expanded ? "Collapse details" : "Expand details"}
+              aria-controls="details"
               aria-expanded={expanded}
               onClick={() => change(expanded ? "game" : "expanded")}
             >
-              {expanded ? <Minimize2 /> : <Maximize2 />}
+              <ChevronLeft />
             </button>
-          </div>
-          <div
-            className="reader"
-            ref={reader}
-            tabIndex={overview ? undefined : 0}
-          >
-            {overview && (
-              <div className="hero">
-                <img src="/game/portrait.svg" alt="" />
-                <strong>Hi, I’m Dominique.</strong>
-                <p>Software developer</p>
-                <a href="#summary" className="pill">
-                  Explore my work <ArrowDown />
-                </a>
-              </div>
-            )}
-            <div id="summary">{children}</div>
-            {!overview && current === 0 && (
-              <button
-                className="pill"
-                onClick={() => {
-                  if (expanded) change("game");
-                  choose(projectIndex);
-                  requestAnimationFrame(() =>
-                    choices.current[projectIndex]?.focus(),
-                  );
-                }}
-              >
-                {armed === projectIndex
-                  ? "Confirm projects"
-                  : "Preview projects"}{" "}
-                <ArrowRight />
-              </button>
-            )}
-            {overview && (
-              <footer>
-                <button className="pill" onClick={() => change("game")}>
-                  <ArrowLeft /> Back to game
-                </button>
-              </footer>
-            )}
-          </div>
-        </aside>
+            <div id="details" tabIndex={0} ref={reader}>
+              <span className="sr-only" aria-live="polite">
+                {sections[current].title}
+              </span>
+              {children}
+            </div>
+          </aside>
+        </div>
+        <button
+          className="down"
+          ref={switcher}
+          inert={expanded}
+          aria-label="Portfolio overview"
+          onClick={() => change("overview")}
+        >
+          <ChevronDown />
+        </button>
+      </div>
+      <div className="reading" inert={!overview} ref={scroller}>
+        <button ref={back} className="back" onClick={() => change("game")}>
+          <ArrowUp /> Back to game
+        </button>
+        <div className="hero">
+          <img src="/game/portrait.svg" alt="" />
+          <strong>Hi, I’m Dominique.</strong>
+          <p>Software developer</p>
+          <a href="#summary" className="pill">
+            Explore my work <ArrowDown />
+          </a>
+        </div>
+        {summary}
+        <footer>
+          <button className="pill" onClick={() => change("game")}>
+            <ArrowUp /> Back to game
+          </button>
+        </footer>
       </div>
     </div>
   );
