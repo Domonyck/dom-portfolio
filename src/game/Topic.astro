@@ -7,8 +7,9 @@ const { id, title, summary } = Astro.props.item;
 ---
 
 <article data-topic={id}>
+  <h2>{title}</h2>
+  {id === "about" && <img class="portrait" src="/game/portrait.svg" alt="" />}
   <div class="copy">
-    <h2>{title}</h2>
     {id === "about" && <h3>Hi, I’m Dominique.</h3>}
     <p>{summary}</p>
     {id === "about" && (

@@ -1,6 +1,6 @@
 # Dominique’s portfolio
 
-Astro 7 renders the six portfolio sections once. A React island manages the battle and reading modes. Tailwind v4 runs through Vite.
+Astro 7 renders the six portfolio sections from one shared template. A React island manages the battle and reading modes. Tailwind v4 runs through Vite.
 
 ## Run locally
 
@@ -11,11 +11,11 @@ Use Node 22.23.4 or later. Run `npm ci`, then `npm run dev`. Check the static si
 - Click or tap once to preview. Select the same option again to confirm. Arrow keys preview, Enter confirms. With no preview, press Enter twice on a focused option.
 - Click a dialogue line to advance it. Space advances dialogue from a focused topic during an exchange.
 - Expand the details panel for reading. Escape restores the split view.
-- Portfolio overview shows all sections. Back to game restores your topic and turn count.
+- Click the bottom arrow or scroll down over the battle to see all sections. Scrolling inside the details panel stays local. Back to game restores your topic and turn count.
 
 ## Editing
 
-Edit content and dialogue in `src/game/sections.ts`. The shared article template lives in `Topic.astro`. Keep the icon map in `Portfolio.tsx` and active article selectors in `src/styles/global.css` aligned with topic IDs. Earlier components and PNG artwork are unused.
+Edit content and dialogue in `src/game/sections.ts`. The shared article template lives in `Topic.astro`. Keep the command order in `sections.ts` and active article selectors in `src/styles/global.css` aligned with topic IDs. Earlier components and PNG artwork are unused.
 
 ## Aseprite exports
 
