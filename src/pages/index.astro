@@ -1,21 +1,47 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Portfolio from "../game/Portfolio";
 import Topic from "../game/Topic.astro";
-import { sections } from "../game/sections";
+import { sections, profile } from "../game/sections";
+import { ArrowUp } from "lucide-react";
 ---
 
 <Layout>
-  <main id="main">
-    <Portfolio client:load>
-      <div slot="summary" id="summary">
-        {sections.map((item) => (
-          <Topic item={item} />
+  <header>
+    <div class="wrap flex items-center justify-between">
+      <a class="brand" href="#top" aria-label={profile.handle + " home"}>
+        <svg
+          aria-hidden="true"
+          width="32"
+          viewBox="0 0 11 8"
+          fill="currentColor"
+        >
+          <path
+            fill-rule="evenodd"
+            d="M2 0h1v1H2zm6 0h1v1H8zM3 1h1v1h3V1h1v1h1v1h1v1h1v3h-1V5H9v2H2V5H1v2H0V4h1V3h1V2h1zm0 3v1h1V4zm4 0v1h1V4zM2 7h2v1H2zm5 0h2v1H7z"
+          />
+        </svg>
+        <span>{profile.handle}</span>
+      </a>
+      <nav aria-label="Main">
+        {sections.map(({ id, title }) => (
+          <a href={"#" + id}>{title}</a>
         ))}
-      </div>
-      {sections.map((item) => (
-        <Topic item={item} />
-      ))}
-    </Portfolio>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    {sections.map((item) => (
+      <Topic item={item} />
+    ))}
   </main>
+  <footer>
+    <div class="wrap flex justify-between items-center">
+      <span>
+        © {new Date().getFullYear()} {profile.name}
+      </span>
+      <a href="#top">
+        Back to top <ArrowUp size={18} />
+      </a>
+    </div>
+  </footer>
 </Layout>

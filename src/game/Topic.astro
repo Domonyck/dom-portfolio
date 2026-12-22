@@ -1,44 +1,68 @@
 ---
-import { sections, projects, skills, github } from "./sections";
+import { sections, github, profile } from "./sections";
+import Portfolio from "./Portfolio";
+import TopicContent from "./TopicContent";
+import { ArrowDown, ArrowUpRight, UserRound } from "lucide-react";
 interface Props {
   item: (typeof sections)[number];
 }
-const { id, title, summary } = Astro.props.item;
+const portraits = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/profile.jpg",
+  { eager: true },
+);
+const portrait = portraits["/src/assets/profile.jpg"]?.default;
+const { id, title } = Astro.props.item;
 ---
 
-<article data-topic={id}>
-  <h2>{title}</h2>
-  {id === "about" && <img class="portrait" src="/game/portrait.svg" alt="" />}
-  <div class="copy">
-    {id === "about" && <h3>Hi, I’m Dominique.</h3>}
-    <p>{summary}</p>
-    {id === "about" && (
+<section id={id} aria-labelledby={id + "-title"} tabindex="-1">
+  <div class="wrap">
+    {id === "about" ? (
       <>
-        <p>
-          I like working on problems where small details change the outcome,
-          from the angle of a scanned page to the order of moves in a game.
-        </p>
-        <h4>Favorite tools</h4>
+        <div class="intro">
+          <p class="role">{profile.role}</p>
+          <h1 id="about-title">
+            Hi, I’m
+            <br />
+            {profile.name}.
+          </h1>
+          <p class="intro-text">{profile.intro}</p>
+          <div class="actions">
+            <a class="pill" href="#projects">
+              View projects <ArrowDown size={19} />
+            </a>
+            <a href={github}>
+              GitHub <ArrowUpRight size={19} />
+            </a>
+          </div>
+        </div>
+        <div class="art">
+          <div class="portrait">
+            {portrait ? (
+              <img
+                src={portrait.src}
+                width="800"
+                height="1000"
+                alt={"Portrait of " + profile.name}
+                fetchpriority="high"
+              />
+            ) : (
+              <UserRound aria-hidden="true" strokeWidth={1} />
+            )}
+          </div>
+          <Portfolio client:load />
+        </div>
+      </>
+    ) : (
+      <>
+        <h2 id={id + "-title"}>
+          {id === "projects"
+            ? "Selected projects"
+            : id === "contact"
+              ? "Contact me"
+              : title}
+        </h2>
+        <TopicContent id={id} />
       </>
     )}
-    {(id === "skills" || id === "about") && (
-      <ul>
-        {(id === "skills" ? skills : skills.slice(0, 4)).map((skill) => (
-          <li>{skill}</li>
-        ))}
-      </ul>
-    )}
-    {id === "projects" &&
-      projects.map((project) => (
-        <a class="project" href={github + "/" + project.repo}>
-          <strong>{project.name} ↗</strong>
-          <span>{project.text}</span>
-        </a>
-      ))}
-    {id === "contact" && (
-      <a class="pill" href={github}>
-        Open GitHub profile ↗
-      </a>
-    )}
   </div>
-</article>
+</section>

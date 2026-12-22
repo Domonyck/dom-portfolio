@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300">
+<defs>
+<pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="1" fill="#ccc"/></pattern>
+<path id="paper" d="M-74-96H44L76-64V96H-74Z"/>
+</defs>
+<rect width="600" height="300" fill="#eee"/><rect width="600" height="300" fill="url(#dots)"/>
+<g transform="translate(300 150) rotate(-9)" stroke="#191919" stroke-width="5">
+<use href="#paper" x="9" y="9"/><use href="#paper" fill="white"/>
+<path d="M44-95V-64H75" fill="#ccc"/>
+<path d="M-52-64H4M-52-42H50M-52-22H37M-52-2H48M-52 18H20M-52 38H50M-52 58H-10"/>
+</g>
+<path d="M167 116V86H197M403 86H433V116M167 184V214H197M403 214H433V184" stroke="#191919" stroke-width="5" fill="none"/>
+<path d="M154 150H446" stroke="white" stroke-width="13"/><path d="M154 150H446" stroke="#191919" stroke-width="5"/>
+</svg>
